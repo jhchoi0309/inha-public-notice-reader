@@ -18,7 +18,7 @@ from app.sources.base import ParserError, SourceAdapter
 DATE_TEXT_RE = re.compile(r"20\d{2}[.\-/년]\s*\d{1,2}[.\-/월]\s*\d{1,2}")
 
 DETAIL_SELECTORS = {
-    "inha-startup": (".base_Table_C thead th", ".html_cont"),
+    "inha-startup": (".base_Table_C thead th", ".html_cont, ._bodyContent, .contbox"),
     "inha-aix": (".aix-post__title", ".aix-post__body"),
     "inha-fvt": (".board-view-title h4", "#IContents_divView"),
     "inha-ctlt": ("article[data-role='post'] .header h5", "#ModuleBoardunivBodyPrintBox"),

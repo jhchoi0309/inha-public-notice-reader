@@ -79,13 +79,20 @@ The image uses a non-root user and does not include a browser runtime.
 
 ## Cloud Run
 
-Deployment requires the user's Google Cloud credentials and project selection. No fake production URL is committed.
+The production service is deployed from source with Cloud Build:
+
+| Setting | Value |
+| --- | --- |
+| Project | `inha-public-notice-reader` |
+| Region | `asia-northeast3` |
+| Service | `inha-public-notice-reader` |
+| Service URL | `https://inha-public-notice-reader-931874088638.asia-northeast3.run.app` |
+| MCP endpoint | `https://inha-public-notice-reader-931874088638.asia-northeast3.run.app/mcp` |
 
 ```bash
-gcloud builds submit --tag REGION-docker.pkg.dev/PROJECT/REPOSITORY/inha-public-notice-reader:0.1.0
 gcloud run deploy inha-public-notice-reader \
-  --image REGION-docker.pkg.dev/PROJECT/REPOSITORY/inha-public-notice-reader:0.1.0 \
-  --region REGION \
+  --source . \
+  --region asia-northeast3 \
   --platform managed \
   --allow-unauthenticated \
   --port 8080 \
@@ -94,10 +101,13 @@ gcloud run deploy inha-public-notice-reader \
   --max-instances 3
 ```
 
-After deployment, verify `https://SERVICE.run.app/mcp` with MCP Inspector. Then build the private plugin package with the verified endpoint:
+The endpoint was verified with MCP `initialize`, `tools/list`, every read-only tool, and list-to-detail checks for all 17 sources. See [docs/deployment.md](docs/deployment.md) for the deployment and verification record.
+
+The plugin package has not been created. When a plugin is intentionally needed, build it from the verified endpoint:
 
 ```bash
-python scripts/build_plugin_package.py https://SERVICE.run.app/mcp
+python scripts/build_plugin_package.py \
+  https://inha-public-notice-reader-931874088638.asia-northeast3.run.app/mcp
 ```
 
 The script rejects non-HTTPS, non-`/mcp`, localhost, and example/placeholder endpoints.
@@ -119,4 +129,5 @@ For development, enable ChatGPT developer mode and add the verified public HTTPS
 - No persistent first-seen/update history yet.
 - Search is currently deterministic over recently fetched list pages, not a full historical index.
 - Some requested organizations do not expose a current independent public board; their documented fallback is a scoped search of the official central notice board.
-- Cloud Run and ChatGPT connection remain pending until account-side credentials and a deployed URL are available.
+- The future-vehicle site omits its TLS intermediate certificate. Only requests to `fvt.inha.ac.kr` use the bundled official Thawte intermediate; it must be revalidated before its 2027-11-02 expiry.
+- ChatGPT connection and plugin packaging remain separate, intentionally pending steps.

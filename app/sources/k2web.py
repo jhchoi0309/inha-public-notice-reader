@@ -148,7 +148,7 @@ class K2WebAdapter(SourceAdapter):
             match = re.match(r"(/bbs/[^/]+/\d+)/", list_path + "/")
             if match and article_id.isdigit():
                 return urljoin(
-                    self.config.official_url, f"{match.group(1)}/{article_id}/artclView.do"
+                    self.config.list_url, f"{match.group(1)}/{article_id}/artclView.do"
                 )
         raise ValueError("use a normalized notice id or canonical source URL")
 

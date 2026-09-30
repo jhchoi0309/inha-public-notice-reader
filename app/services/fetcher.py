@@ -5,6 +5,8 @@ import logging
 import ssl
 import time
 from dataclasses import dataclass
+from pathlib import Path
+from urllib.parse import urlparse
 
 import httpx
 import truststore
@@ -36,10 +38,23 @@ class Fetcher:
             limits=limits,
             verify=ssl_context,
         )
+        fvt_ssl_context = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        fvt_ssl_context.load_verify_locations(
+            cafile=str(
+                Path(__file__).resolve().parents[1] / "certs" / "thawte-tls-rsa-ca-g1.pem"
+            )
+        )
+        self._fvt_client = httpx.AsyncClient(
+            headers={"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml"},
+            follow_redirects=True,
+            timeout=timeout,
+            limits=limits,
+            verify=fvt_ssl_context,
+        )
         self._semaphore = asyncio.Semaphore(MAX_CONCURRENCY)
 
     async def close(self) -> None:
-        await self._client.aclose()
+        await asyncio.gather(self._client.aclose(), self._fvt_client.aclose())
 
     async def get(self, url: str, *, accept: str | None = None) -> FetchResult:
         return await self._request("GET", url, accept=accept)
@@ -61,7 +76,12 @@ class Fetcher:
             for attempt in range(2):
                 try:
                     headers = {"Accept": accept} if accept else None
-                    response = await self._client.request(method, url, headers=headers, data=data)
+                    client = (
+                        self._fvt_client
+                        if urlparse(url).hostname == "fvt.inha.ac.kr"
+                        else self._client
+                    )
+                    response = await client.request(method, url, headers=headers, data=data)
                     elapsed_ms = round((time.monotonic() - started) * 1000)
                     response.raise_for_status()
                     return FetchResult(

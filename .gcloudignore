@@ -1,0 +1,12 @@
+.git/
+.github/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+*.egg-info/
+tests/
+plugin/
+plugin-dist/
+install.sh

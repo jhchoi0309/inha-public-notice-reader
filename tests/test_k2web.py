@@ -72,3 +72,10 @@ async def test_filtered_k2_list_uses_post_form() -> None:
         "https://www.inha.ac.kr/bbs/kr/8/artclList.do",
         {"bbsClSeq": "77"},
     )
+
+
+def test_fallback_source_id_uses_list_host_for_detail() -> None:
+    fallback_adapter = K2WebAdapter(SOURCE_BY_ID["inha-linc"], NoFetch())  # type: ignore[arg-type]
+    assert fallback_adapter._reference_url("inha-linc:40620") == (
+        "https://www.inha.ac.kr/bbs/kr/8/40620/artclView.do"
+    )

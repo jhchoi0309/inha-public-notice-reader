@@ -8,4 +8,4 @@ build/
 *.egg-info/
 .env
 plugin-dist/
-
+install.sh

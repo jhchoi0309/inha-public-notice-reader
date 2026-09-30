@@ -84,7 +84,7 @@ async def get_recent_notices(
     structured_output=True,
 )
 async def get_notice(reference: str) -> dict[str, object]:
-    """Get the full normalized notice by normalized id or returned canonical URL."""
+    """Get a full notice by its returned canonical URL or a source-supported normalized id."""
     notice = await service.get_notice(reference)
     return {"notice": notice.to_dict(include_content=True)}
 

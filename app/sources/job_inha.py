@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-import hashlib
 import re
-from urllib.parse import quote, urljoin, urlparse
+from urllib.parse import parse_qs, quote, unquote, urljoin, urlparse
 
 from bs4 import BeautifulSoup
 
@@ -40,7 +39,7 @@ class JobInhaAdapter(SourceAdapter):
             )
             notices.append(
                 Notice(
-                    id=f"{self.config.id}:{hashlib.sha256(token.encode()).hexdigest()[:20]}",
+                    id=f"{self.config.id}:{quote(token, safe='')}",
                     source=self.config.id,
                     source_name=self.config.name,
                     title=title,
@@ -68,10 +67,12 @@ class JobInhaAdapter(SourceAdapter):
         content = clean_text(content_node.get_text(" ", strip=True) if content_node else "")
         if not title or not content:
             raise ParserError("job-inha: detail page requires login or its structure changed")
-        identifier = hashlib.sha256(url.encode()).hexdigest()[:20]
+        token = parse_qs(urlparse(url).query).get("rcdx", [""])[0]
+        if not token:
+            raise ParserError("job-inha: detail URL is missing its public recruitment id")
         published_at = parse_local_datetime(soup.get_text(" ", strip=True))
         return Notice(
-            id=f"{self.config.id}:{identifier}",
+            id=f"{self.config.id}:{quote(token, safe='')}",
             source=self.config.id,
             source_name=self.config.name,
             title=title,
@@ -94,8 +95,17 @@ class JobInhaAdapter(SourceAdapter):
         )
 
     async def get_notice(self, reference: str) -> Notice:
-        if not reference.startswith(("https://", "http://")):
-            raise ValueError("Job Inha details require the canonical URL returned by list/search")
+        prefix = f"{self.config.id}:"
+        if reference.startswith(prefix):
+            token = unquote(reference.removeprefix(prefix))
+            if not token:
+                raise ValueError("Job Inha notice id is missing its recruitment token")
+            reference = urljoin(
+                self.config.official_url,
+                f"/Recruit/RecruitView.aspx?rcdx={quote(token)}&modalChk=Y",
+            )
+        elif not reference.startswith(("https://", "http://")):
+            raise ValueError("use a normalized Job Inha notice id or canonical URL")
         if urlparse(reference).hostname != "job.inha.ac.kr":
             raise ValueError("notice URL must belong to job.inha.ac.kr")
         result = await self.fetcher.get(reference)
