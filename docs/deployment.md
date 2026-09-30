@@ -77,4 +77,4 @@ The five priority paths were explicitly verified:
 
 ## Plugin status
 
-No ChatGPT plugin archive was generated during deployment. Plugin creation remains a separate explicit step after this verified endpoint is accepted for use.
+The private plugin was created after deployment from a validated production-endpoint archive and installed by the user. All five tools, representative flows, and list-to-detail retrieval for all 17 sources passed through the actual plugin integration. Backend deployment was not changed. See [plugin.md](plugin.md) for its identity, verification record, limitations, and update procedure.

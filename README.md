@@ -103,7 +103,7 @@ gcloud run deploy inha-public-notice-reader \
 
 The endpoint was verified with MCP `initialize`, `tools/list`, every read-only tool, and list-to-detail checks for all 17 sources. See [docs/deployment.md](docs/deployment.md) for the deployment and verification record.
 
-The plugin package has not been created. When a plugin is intentionally needed, build it from the verified endpoint:
+The private **Inha Public Notice Reader** plugin (`0.1.0`) is installed and connected. All five tools and representative flows have passed through the actual plugin integration, including list-to-detail retrieval for all 17 sources. See [docs/plugin.md](docs/plugin.md) for the release identity and verification record. Rebuild the portable package with:
 
 ```bash
 python scripts/build_plugin_package.py \
@@ -114,7 +114,7 @@ The script rejects non-HTTPS, non-`/mcp`, localhost, and example/placeholder end
 
 ## ChatGPT connection
 
-For development, enable ChatGPT developer mode and add the verified public HTTPS `/mcp` endpoint. Refresh the connection after tool metadata changes. The official OpenAI guidance recommends confirming initialization, tool discovery, representative tool calls, invalid inputs, results, and annotations before deployment or publication.
+Open the [private plugin](https://chatgpt.com/plugins/plugins_6abc90057d1c8191a3fa06d4d61ab120) in the authenticated account and install/connect it in the desktop app. Its package already points to the production Streamable HTTP MCP. Confirm the five tools and the representative queries in [docs/plugin.md](docs/plugin.md) through the installed plugin before claiming completion. A direct MCP client is useful for diagnosis but does not prove plugin installation or execution.
 
 ## Adding an adapter
 
@@ -130,4 +130,5 @@ For development, enable ChatGPT developer mode and add the verified public HTTPS
 - Search is currently deterministic over recently fetched list pages, not a full historical index.
 - Some requested organizations do not expose a current independent public board; their documented fallback is a scoped search of the official central notice board.
 - The future-vehicle site omits its TLS intermediate certificate. Only requests to `fvt.inha.ac.kr` use the bundled official Thawte intermediate; it must be revalidated before its 2027-11-02 expiry.
-- ChatGPT connection and plugin packaging remain separate, intentionally pending steps.
+- Public sites can time out intermittently; source failures must be surfaced even when other sources return notices.
+- Detail references are source-specific: use normalized IDs for K2Web/Job sources and returned canonical URLs for generic/library sources. Central-board URLs can be ambiguous across configured sources.
