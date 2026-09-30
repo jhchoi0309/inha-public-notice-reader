@@ -1,0 +1,1 @@
+"""Inha Public Notice Reader."""

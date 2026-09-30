@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "inha-public-notice-reader",
+  "version": "0.1.0",
+  "description": "Read and search public Inha University notices with source-health checks.",
+  "author": {
+    "name": "Inha Public Notice Reader contributors"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Inha Public Notice Reader",
+        "shortDescription": "인하대 공개 공지 통합 조회",
+        "longDescription": "Searches normalized public notices across official Inha University sources and reports source failures separately from no updates.",
+        "developerName": "Inha Public Notice Reader contributors",
+        "category": "Education",
+        "capabilities": ["Tools"],
+        "defaultPrompt": "인하대학교 공개 공지의 소스 상태를 확인한 뒤 최근 중요 공지를 알려줘."
+      }
+    }
+  }
+}
+
