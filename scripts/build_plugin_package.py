@@ -10,6 +10,9 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_SOURCE = ROOT / "plugin" / "inha-public-notice-reader"
 OUTPUT_DIR = ROOT / "plugin-dist"
+PRODUCTION_ENDPOINT = (
+    "https://inha-public-notice-reader-931874088638.asia-northeast3.run.app/mcp"
+)
 
 
 def validate_endpoint(value: str) -> str:
@@ -24,23 +27,14 @@ def validate_endpoint(value: str) -> str:
 
 def build(endpoint: str) -> Path:
     endpoint = validate_endpoint(endpoint)
+    if endpoint != PRODUCTION_ENDPOINT:
+        raise ValueError("the registered private app is bound to the production endpoint")
     OUTPUT_DIR.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as temp_dir:
         package_root = Path(temp_dir) / PLUGIN_SOURCE.name
         shutil.copytree(PLUGIN_SOURCE, package_root)
-        mcp_config = {
-            "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
-            "mcpServers": {
-                "inha-public-notices": {
-                    "type": "streamable-http",
-                    "url": endpoint,
-                }
-            },
-        }
-        (package_root / "mcp.json").write_text(
-            json.dumps(mcp_config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-        )
-        archive_base = OUTPUT_DIR / "inha-public-notice-reader-0.1.0"
+        manifest = json.loads((package_root / "plugin.json").read_text(encoding="utf-8"))
+        archive_base = OUTPUT_DIR / f"inha-public-notice-reader-{manifest['version']}"
         archive = shutil.make_archive(str(archive_base), "zip", Path(temp_dir), package_root.name)
     return Path(archive)
 

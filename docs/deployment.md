@@ -77,4 +77,4 @@ The five priority paths were explicitly verified:
 
 ## Plugin status
 
-The private plugin was created after deployment from a validated production-endpoint archive and installed by the user. All five tools, representative flows, and list-to-detail retrieval for all 17 sources passed through the actual plugin integration. Backend deployment was not changed. See [plugin.md](plugin.md) for its identity, verification record, limitations, and update procedure.
+The private plugin was created after deployment. Version 0.1.0 passed local desktop tool tests, which did not establish web/cloud binding. Version 0.1.1 replaces its raw MCP declaration with a verified registered ChatGPT app dependency while preserving the plugin identity and skill. Backend deployment was not changed. See [plugin.md](plugin.md) for the separate runtime evidence, release identity, limitations, and update procedure.

@@ -103,18 +103,18 @@ gcloud run deploy inha-public-notice-reader \
 
 The endpoint was verified with MCP `initialize`, `tools/list`, every read-only tool, and list-to-detail checks for all 17 sources. See [docs/deployment.md](docs/deployment.md) for the deployment and verification record.
 
-The private **Inha Public Notice Reader** plugin (`0.1.0`) is installed and connected. All five tools and representative flows have passed through the actual plugin integration, including list-to-detail retrieval for all 17 sources. See [docs/plugin.md](docs/plugin.md) for the release identity and verification record. Rebuild the portable package with:
+The private **Inha Public Notice Reader** plugin (`0.1.1`) now binds a connected registered ChatGPT MCP app instead of a Desktop-only raw MCP declaration. Its existing identity and skill are preserved. See [docs/plugin.md](docs/plugin.md) for separate desktop and web runtime evidence. Rebuild the private package with:
 
 ```bash
 python scripts/build_plugin_package.py \
   https://inha-public-notice-reader-931874088638.asia-northeast3.run.app/mcp
 ```
 
-The script rejects non-HTTPS, non-`/mcp`, localhost, and example/placeholder endpoints.
+The script accepts only the verified production endpoint because the registered app dependency is bound to it; rebuilding does not create or reconfigure that app.
 
 ## ChatGPT connection
 
-Open the [private plugin](https://chatgpt.com/plugins/plugins_6abc90057d1c8191a3fa06d4d61ab120) in the authenticated account and install/connect it in the desktop app. Its package already points to the production Streamable HTTP MCP. Confirm the five tools and the representative queries in [docs/plugin.md](docs/plugin.md) through the installed plugin before claiming completion. A direct MCP client is useful for diagnosis but does not prove plugin installation or execution.
+Open the [private plugin](https://chatgpt.com/plugins/plugins_6abc90057d1c8191a3fa06d4d61ab120) in the authenticated account, connect its required **Inha Public Notices MCP** app, and use **Try in chat** to start a fresh Work conversation with the plugin selected. The package references the registered app via `.app.json`. Confirm actual tool calls and representative queries in [docs/plugin.md](docs/plugin.md). A direct MCP client or local desktop execution does not prove web/cloud plugin binding.
 
 ## Adding an adapter
 

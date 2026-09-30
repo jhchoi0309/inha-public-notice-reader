@@ -1,13 +1,14 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "inha-public-notice-reader",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Read and search public Inha University notices with source-health checks.",
   "author": {
     "name": "Inha Public Notice Reader contributors"
   },
   "extensions": {
     "com.openai": {
+      "apps": "./.app.json",
       "interface": {
         "displayName": "Inha Public Notice Reader",
         "shortDescription": "인하대 공개 공지 통합 조회",
@@ -20,4 +21,3 @@
     }
   }
 }
-
